@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Resume Analyzer | ATS Precision</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+:root {
+  --bg:#9BA8AB; --card:#fff; --primary:#2563EB;
+  --text:#1F2933; --text-secondary:#4A5C6A; --border:#CBD5D8;
+  --success:#2F855A; --warning:#B7791F; --error:#C53030;
+}
+body.dark {
+  --bg:#11212D; --card:#253745; --primary:#3B82F6;
+  --text:#E5E7EB; --text-secondary:#9CA3AF; --border:#3A4F5C;
+  --success:#22C55E; --warning:#FBBF24; --error:#F87171;
+}
+
+body { background:var(--bg); color:var(--text); scroll-behavior:smooth; }
+
+/* GLOBAL TEXT FIX */
+h1,h2,h3,h4,h5,h6,p,span,label,li,small,a,button { color:var(--text); }
+.text-secondary { color:var(--text-secondary)!important; }
+
+/* NAVBAR */
+.navbar { background:var(--card); }
+.navbar-brand { color:var(--text)!important; font-weight:700; }
+.nav-link { color:var(--text-secondary)!important; }
+.nav-link:hover { color:var(--primary)!important; }
+
+/* CARDS */
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:1rem;
+  transition:.25s;
+}
+.card:hover {
+  transform:translateY(-5px);
+  box-shadow:0 14px 35px rgba(0,0,0,.15);
+}
+
+/* HERO */
+.hero { padding:120px 0; }
+
+/* BUTTONS */
+.btn-main {
+  background:var(--primary);
+  color:#fff !important;
+  border:none;
+  transition:.25s;
+}
+.btn-main:hover {
+  background:#1d4ed8;
+  transform:translateY(-2px);
+}
+
+/* HOW IT WORKS */
+.how-card {
+  min-height:180px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+/* TEMPLATES */
+.template-card {
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+}
+.template-card img {
+  width:100%;
+  height:360px;
+  object-fit:cover;
+  border-radius:10px;
+  transition:transform .3s ease;
+}
+.template-card:hover img {
+  transform:scale(1.05);
+}
+.template-card button {
+  margin-top:auto;
+}
+
+/* PROGRESS */
+.progress-bar { background:var(--primary); }
+.badge-skill { margin:3px; }
+.score { font-size:3rem; font-weight:700; }
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar fixed-top shadow-sm px-4">
+  <span class="navbar-brand">Smart Resume Analyzer</span>
+  <div class="ms-auto d-flex gap-3 align-items-center">
+    <a href="#analyzer" class="nav-link">Resume Analyzer</a>
+    <a href="#templates" class="nav-link">Templates</a>
+    <a href="#how" class="nav-link">How It Works</a>
+    <a href="#contact" class="nav-link">Contact</a>
+    <button class="btn btn-outline-primary" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero text-center">
+  <div class="container">
+    <h1 class="fw-bold display-6">Analyze, Optimize, and Improve Your Resume with ATS Precision</h1>
+    <p class="text-secondary mt-3">ATS-inspired resume analysis to boost shortlisting chances.</p>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <button class="btn btn-main btn-lg" onclick="scrollToId('analyzer')">Improve My Resume</button>
+      <button class="btn btn-main btn-lg" onclick="scrollToId('templates')">View Templates</button>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="container py-5">
+  <h2 class="text-center mb-4">How Resume Analysis Works</h2>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card how-card text-center">
+        <div class="fs-2">📄</div>
+        <h5>Upload Resume</h5>
+        <p class="text-secondary">Upload your resume securely</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card how-card text-center">
+        <div class="fs-2">📊</div>
+        <h5>Get Score</h5>
+        <p class="text-secondary">Receive ATS compatibility score</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card how-card text-center">
+        <div class="fs-2">🛠️</div>
+        <h5>Improve</h5>
+        <p class="text-secondary">Follow smart improvement insights</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANALYZER -->
+<section id="analyzer" class="container py-5">
+  <h2 class="text-center mb-4">Resume Analyzer</h2>
+
+  <div class="row g-4">
+    <div class="col-md-6"><div class="card p-3"><h5>Upload Resume (PDF)</h5><input type="file" class="form-control mb-2" accept="application/pdf" onchange="loadPDF(event)"><textarea id="resumeText" class="form-control" rows="7"></textarea></div></div>
+    <div class="col-md-6"><div class="card p-3"><h5>Job Description</h5><select id="jobRole" class="form-select mb-2"><option>Frontend</option><option>Backend</option><option>Fullstack</option><option>Data Analyst</option><option>Python Developer</option><option>Software Engineer</option></select><textarea id="jobText" class="form-control" rows="7"></textarea></div></div>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-md-3">Technical<input type="range" id="tech" class="form-range" value="4"></div>
+    <div class="col-md-3">Experience<input type="range" id="exp" class="form-range" value="3"></div>
+    <div class="col-md-3">Keywords<input type="range" id="key" class="form-range" value="3"></div>
+    <div class="col-md-3">Soft Skills<input type="range" id="soft" class="form-range" value="2"></div>
+  </div>
+
+  <div class="text-center mt-4"><button class="btn btn-primary btn-lg" onclick="analyzeResume()">Analyze Resume</button></div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="container pb-5 d-none">
+  <div class="card p-4">
+    <h3>ATS Resume Report</h3>
+    <div class="progress my-3">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <div class="score" id="matchScore">0%</div>
+    <h5 class="mt-4">Matched Skills</h5>
+    <div id="matchedSkills"></div>
+    <h5 class="mt-3">Missing Skills</h5>
+    <div id="missingSkills"></div>
+    <h5 class="mt-3">Insights</h5>
+    <ul id="insights"></ul>
+  </div>
+</section>
+
+<!-- TEMPLATES -->
+<section id="templates" class="container py-5">
+  <h2 class="text-center mb-4">ATS-Friendly Resume Templates</h2>
+  <div class="row g-4 align-items-stretch">
+
+    <div class="col-md-3">
+      <div class="card template-card p-3 text-center">
+        <img src="assets/Templates/resume.png">
+        <h6>Minimal ATS</h6>
+        <button class="btn btn-main btn-sm" onclick="openTemplate('Minimal ATS','assets/Templates/resume.png')">Preview</button>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card template-card p-3 text-center">
+        <img src="assets/Templates/resume2.png">
+        <h6>Developer</h6>
+        <button class="btn btn-main btn-sm" onclick="openTemplate('Developer','assets/Templates/resume2.png')">Preview</button>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card template-card p-3 text-center">
+        <img src="assets/Templates/data-analyst.png">
+        <h6>Data Analyst</h6>
+        <button class="btn btn-main btn-sm" onclick="openTemplate('Data Analyst','assets/Templates/data-analyst.png')">Preview</button>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card template-card p-3 text-center">
+        <img src="assets/Templates/resume3.png">
+        <h6>Corporate</h6>
+        <button class="btn btn-main btn-sm" onclick="openTemplate('Corporate','assets/Templates/resume3.png')">Preview</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PREVIEW MODAL -->
+<div class="modal fade" id="templateModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content" style="background:var(--card);">
+      <div class="modal-header">
+        <h5 class="modal-title" id="templateTitle"></h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="templatePreviewImg" class="img-fluid rounded shadow">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact" class="container py-5">
+<h2>Contact Us</h2>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <input id="contactName" class="form-control mb-3" placeholder="Name">
+      <input id="contactEmail" class="form-control mb-3" placeholder="Email">
+      <textarea id="contactMessage" class="form-control mb-3" placeholder="Message"></textarea>
+
+      <button class="btn btn-main" onclick="sendMessage()">Send Message</button>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <p class="text-secondary">📧 andrea.narcis@gmail.com</p>
+    <p class="text-secondary">📞 +91 85289 16939</p>
+  </div>
+</div>
+</section>
+
+
+<!-- Bootstrap JS -->
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* SMOOTH SCROLL */
+function scrollToId(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+/* THEME TOGGLE */
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  themeBtn.innerText = document.body.classList.contains('dark')
+    ? 'Light Mode'
+    : 'Dark Mode';
+}
+
+/* TEMPLATE PREVIEW MODAL */
+function openTemplate(title, img){
+  document.getElementById('templateTitle').innerText = title;
+  document.getElementById('templatePreviewImg').src = img;
+  new bootstrap.Modal(document.getElementById('templateModal')).show();
+}
+
+/* RESUME ANALYSIS */
+function analyzeResume(){
+  const resume = resumeText.value.toLowerCase();
+  const skills = ['javascript','sql','git','react','python','api'];
+
+  const matched = skills.filter(s => resume.includes(s));
+  const missing = skills.filter(s => !resume.includes(s));
+
+  const score = Math.min(100, matched.length * 15 + 20);
+  matchScore.innerText = score + '%';
+  progressBar.style.width = score + '%';
+
+  matchedSkills.innerHTML = matched
+    .map(s => `<span class="badge bg-success badge-skill">${s}</span>`)
+    .join('');
+
+  missingSkills.innerHTML = missing
+    .map(s => `<span class="badge bg-danger badge-skill">${s}</span>`)
+    .join('');
+
+  insights.innerHTML = '';
+  if (missing.length) insights.innerHTML += '<li>Add missing technical skills</li>';
+  if (resume.length < 800) insights.innerHTML += '<li>Increase experience details</li>';
+  if (!resume.includes('project')) insights.innerHTML += '<li>Add project descriptions</li>';
+
+  results.classList.remove('d-none');
+}
+
+/* PDF LOADER */
+async function loadPDF(e){
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const pdf = await pdfjsLib.getDocument(new Uint8Array(reader.result)).promise;
+    let text = '';
+    for (let i = 1; i <= pdf.numPages; i++){
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += content.items.map(it => it.str).join(' ');
+    }
+    resumeText.value = text;
+  };
+  reader.readAsArrayBuffer(e.target.files[0]);
+}
+
+/* CONTACT FORM – LOCAL STORAGE */
+function sendMessage(){
+  const name = document.getElementById("contactName").value.trim();
+  const email = document.getElementById("contactEmail").value.trim();
+  const message = document.getElementById("contactMessage").value.trim();
+
+  if (!name || !email || !message){
+    alert("Please fill all fields");
+    return;
+  }
+
+  const contactData = {
+    name,
+    email,
+    message,
+    time: new Date().toLocaleString()
+  };
+
+  const messages = JSON.parse(localStorage.getItem("contactMessages")) || [];
+  messages.push(contactData);
+  localStorage.setItem("contactMessages", JSON.stringify(messages));
+
+  alert("Message sent successfully!");
+
+  document.getElementById("contactName").value = "";
+  document.getElementById("contactEmail").value = "";
+  document.getElementById("contactMessage").value = "";
+}
+</script>
+
+</body>
+</html>
